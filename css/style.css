@@ -1033,3 +1033,6 @@ input:checked + .slider:before {
 .lawyer-active-chat-header p{margin-top:4px;display:flex;align-items:center;gap:7px;color:var(--text-muted);font-size:.73rem}
 .lawyer-chat-messages{flex:1;min-height:340px;max-height:52vh;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;background:var(--bg-main)}
 @media(max-width:760px){.lawyer-dashboard{padding:0 12px;margin-top:18px}.lawyer-dashboard-heading{align-items:flex-start;flex-direction:column}.lawyer-chat-layout{grid-template-columns:1fr}.lawyer-conversation-list{border-right:0;border-bottom:1px solid var(--card-border)}.lawyer-chat-messages{min-height:260px}}
+body.filtro-protanopia { filter: url('#protanopia'); }
+body.filtro-deuteranopia { filter: url('#deuteranopia'); }
+body.filtro-tritanopia { filter: url('#tritanopia'); }
