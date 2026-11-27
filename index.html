@@ -260,6 +260,7 @@
         <!-- VIEW 4: VERIFICAÇÃO DO ADVOGADO -->
         <section id="view-lawyer-register" class="view-screen">
             <div class="verification-page">
+                <h1 class="logo-script-large verification-logo">Veris</h1>
                 <div class="verification-grid">
                     <div class="lawyer-form-card">
                         <h3>Dados do profissional</h3>
@@ -309,18 +310,18 @@
                 <div class="plan-card">
                     <h3>Start</h3>
                     <div class="plan-price" id="price-start">R$ 59,90<span>/mês</span></div>
-                    <button class="btn-plan-action" onclick="alert('Plano Start Selecionado!')">Escolher assinatura</button>
+                    <button class="btn-plan-action" onclick="selectLawyerPlan('Start')">Escolher assinatura</button>
                 </div>
                 <div class="plan-card featured">
                     <span class="badge-pop">MAIS POPULAR</span>
                     <h3>Pro</h3>
                     <div class="plan-price" id="price-pro">R$ 129,90<span>/mês</span></div>
-                    <button class="btn-plan-action primary" onclick="alert('Plano Pro Selecionado!')">Escolher assinatura</button>
+                    <button class="btn-plan-action primary" onclick="selectLawyerPlan('Pro')">Escolher assinatura</button>
                 </div>
                 <div class="plan-card">
                     <h3>Enterprise</h3>
                     <div class="plan-price" id="price-enterprise">R$ 239,90<span>/mês</span></div>
-                    <button class="btn-plan-action" onclick="alert('Plano Enterprise Selecionado!')">Escolher assinatura</button>
+                    <button class="btn-plan-action" onclick="selectLawyerPlan('Enterprise')">Escolher assinatura</button>
                 </div>
             </div>
         </section>
@@ -356,6 +357,49 @@
                     </form>
                     <p class="chat-disclaimer">Protótipo acadêmico: as mensagens ficam apenas nesta sessão do navegador. O chat ainda não está conectado a um servidor nem a um advogado real.</p>
                 </section>
+            </div>
+        </section>
+
+
+        <!-- VIEW 7: PAINEL DO ADVOGADO -->
+        <section id="view-lawyer-chat" class="view-screen">
+            <div class="lawyer-dashboard">
+                <div class="lawyer-dashboard-heading">
+                    <div><span class="eyebrow">ÁREA DO PROFISSIONAL</span><h2>Conversas com clientes</h2>
+                    <p class="form-subtitle">Acesse e responda às conversas iniciadas pelos clientes.</p></div>
+                    <span class="lawyer-plan-pill" id="lawyer-active-plan">Plano não selecionado</span>
+                </div>
+                <div class="lawyer-chat-layout">
+                    <aside class="lawyer-conversation-list">
+                        <div class="lawyer-list-heading"><h3>Mensagens</h3><span>3 conversas</span></div>
+                        <button class="lawyer-conversation active" type="button" onclick="openLawyerConversation(1, this)">
+                            <span class="lawyer-client-avatar">1</span><span class="lawyer-conversation-copy"><strong>Cliente 1</strong><small>Olá, gostaria de saber mais sobre o atendimento.</small></span><span class="lawyer-conversation-time">09:32</span>
+                        </button>
+                        <button class="lawyer-conversation" type="button" onclick="openLawyerConversation(2, this)">
+                            <span class="lawyer-client-avatar">2</span><span class="lawyer-conversation-copy"><strong>Cliente 2</strong><small>Tenho uma dúvida sobre os documentos.</small></span><span class="lawyer-conversation-time">Ontem</span>
+                        </button>
+                        <button class="lawyer-conversation" type="button" onclick="openLawyerConversation(3, this)">
+                            <span class="lawyer-client-avatar">3</span><span class="lawyer-conversation-copy"><strong>Cliente 3</strong><small>Obrigado pelo retorno!</small></span><span class="lawyer-conversation-time">Seg.</span>
+                        </button>
+                        <p class="lawyer-privacy-note">Identificação anonimizada: os dados pessoais dos clientes não são exibidos nesta lista.</p>
+                    </aside>
+                    <section class="lawyer-conversation-panel">
+                        <header class="lawyer-active-chat-header"><span class="lawyer-client-avatar large" id="lawyer-active-avatar">1</span>
+                            <div><h3 id="lawyer-active-client">Cliente 1</h3><p><span class="chat-status-dot"></span> Conversa demonstrativa</p></div>
+                        </header>
+                        <div class="lawyer-chat-messages" id="lawyer-chat-messages" aria-live="polite">
+                            <div class="chat-day-divider"><span>Hoje</span></div>
+                            <div class="chat-message received"><div class="chat-bubble">Olá, gostaria de saber mais sobre o atendimento.</div><time>09:32</time></div>
+                            <div class="chat-message sent"><div class="chat-bubble">Olá, Cliente 1! Claro, podemos conversar. Como posso ajudar?</div><time>09:35</time></div>
+                        </div>
+                        <form class="chat-composer" id="lawyer-chat-form">
+                            <label class="visually-hidden" for="lawyer-chat-input">Digite sua resposta</label>
+                            <input id="lawyer-chat-input" type="text" maxlength="1000" placeholder="Responder ao Cliente 1..." autocomplete="off" required>
+                            <button type="submit">Enviar <span aria-hidden="true">➤</span></button>
+                        </form>
+                        <p class="chat-disclaimer">Protótipo acadêmico: conversas e clientes são fictícios. As mensagens não são transmitidas nem armazenadas em servidor.</p>
+                    </section>
+                </div>
             </div>
         </section>
 
