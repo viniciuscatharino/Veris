@@ -2,7 +2,8 @@
 const officesData = [
     { 
         id: 1, 
-        name: "Camfella e Amato Advogados", 
+        name: "Camfella e Amato Advogados",
+        areas: ["Cível", "Trabalhista", "Empresarial"], 
         oab: "São Carlos / SP", 
         address: "São Carlos - SP",
         time: "10 min", 
@@ -18,7 +19,8 @@ const officesData = [
     },
     { 
         id: 2, 
-        name: "Bravo & Arruda Sociedade de Advogados", 
+        name: "Bravo & Arruda Sociedade de Advogados",
+        areas: ["Previdenciário", "Trabalhista", "Família", "Cível"], 
         oab: "São Carlos / SP", 
         address: "São Carlos - SP",
         time: "12 min", 
@@ -33,7 +35,8 @@ const officesData = [
     },
     { 
         id: 3, 
-        name: "Lopes Vieira Advogados Associados", 
+        name: "Lopes Vieira Advogados Associados",
+        areas: ["Tributário", "Empresarial", "Cível"], 
         oab: "São Carlos / SP", 
         address: "São Carlos - SP",
         time: "15 min", 
@@ -49,7 +52,8 @@ const officesData = [
     },
     { 
         id: 4, 
-        name: "Burihan Advogados", 
+        name: "Burihan Advogados",
+        areas: ["Consumidor", "Cível"], 
         oab: "São Carlos / SP", 
         address: "São Carlos - SP",
         time: "10 min", 
@@ -64,7 +68,8 @@ const officesData = [
     },
     { 
         id: 5, 
-        name: "GALLO ADVOCACIA", 
+        name: "GALLO ADVOCACIA",
+        areas: ["Cível", "Família", "Trabalhista", "Criminal", "Consumidor"], 
         oab: "São Carlos / SP", 
         address: "São Carlos - SP",
         time: "15 min", 
@@ -80,7 +85,8 @@ const officesData = [
     },
     { 
         id: 6, 
-        name: "Novaes Ribeiro Advogados Associados", 
+        name: "Novaes Ribeiro Advogados Associados",
+        areas: ["Cível", "Família", "Trabalhista", "Consumidor"], 
         oab: "Tel: (16) 99146-9908", 
         address: "R. Padre Teixeira, 1707, Sl 02 - Centro, São Carlos/SP",
         time: "15 min", 
@@ -95,9 +101,6 @@ const officesData = [
         ]
     }
 ];
-
-let mapInstance = null;
-let markersMap = {};
 
 // SVGs DO TEMA SOL / LUA
 const moonSVG = `<svg id="theme-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-svg"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
@@ -126,119 +129,74 @@ function loadTheme() {
     }
 }
 
-// 2. ALTERNÂNCIA DE VIEWS (SINGLE PAGE APPLICATION)
+// 2. ALTERNÂNCIA DE TELAS
 function switchView(viewId) {
-    document.querySelectorAll('.view-screen').forEach(screen => {
-        screen.classList.remove('active');
-    });
-
-    const target = document.getElementById(viewId);
-    if (target) {
-        target.classList.add('active');
-    }
-
+    document.querySelectorAll('.view-screen').forEach(screen => screen.classList.remove('active'));
+    document.getElementById(viewId)?.classList.add('active');
     document.getElementById('sidebar')?.classList.add('hidden');
     closeRightDrawer();
-
-    if (viewId === 'view-app' && !mapInstance) {
-        setTimeout(initMap, 100);
-    }
 }
 
-// 3. INICIALIZAÇÃO DO MAPA LEAFLET EM SÃO CARLOS/SP
-function initMap() {
-    const defaultCenter = [-22.0163, -47.8921]; // Centro de São Carlos
-    mapInstance = L.map('map').setView(defaultCenter, 14);
+// 3. LISTA DE ESCRITÓRIOS FILTRADA PELA ÁREA ESCOLHIDA
+let selectedLegalArea = '';
+let selectedOfficeData = null;
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors'
-    }).addTo(mapInstance);
-
-    renderOfficeList();
-}
-
-// 4. RENDERIZAÇÃO DA LISTA DE ESCRITÓRIOS
 function renderOfficeList() {
     const listContainer = document.getElementById('office-list');
     if (!listContainer) return;
-
     listContainer.innerHTML = '';
 
-    officesData.forEach((office, index) => {
+    const matchingOffices = officesData.filter(office => (office.areas || []).includes(selectedLegalArea));
+    const emptyMessage = document.getElementById('no-offices-message');
+    if (emptyMessage) emptyMessage.classList.toggle('hidden', matchingOffices.length > 0);
+
+    matchingOffices.forEach(office => {
         const li = document.createElement('li');
-        li.className = `office-item ${index === 0 ? 'selected' : ''}`;
-        
+        li.className = 'office-item';
+        li.tabIndex = 0;
+        li.setAttribute('role', 'button');
         li.innerHTML = `
             <div class="office-info-main">
                 <span class="office-name-title">${office.name}</span>
-                <span class="office-time-tag">⏱ ${office.time}</span>
+                <span class="office-stars">${office.stars}</span>
             </div>
-            <div class="office-stars">${office.stars}</div>
+            <span class="office-open-hint">Ver detalhes →</span>
         `;
-
         li.onclick = () => selectOffice(office, li);
+        li.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectOffice(office, li); } };
         listContainer.appendChild(li);
-
-        if (mapInstance) {
-            const marker = L.marker([office.lat, office.lng]).addTo(mapInstance);
-            marker.bindPopup(`<b>${office.name}</b><br>${office.address}<br>Avaliação: ${office.rating}`);
-            markersMap[office.id] = marker;
-        }
     });
 
-    if (officesData.length > 0) {
-        selectOffice(officesData[0], listContainer.children[0]);
-    }
+    const label = document.getElementById('selected-area-label');
+    if (label) label.textContent = `Área selecionada: ${selectedLegalArea}. ${matchingOffices.length} escritório(s) encontrado(s).`;
+    document.getElementById('office-detail-content')?.classList.add('hidden');
+    document.querySelector('.detail-empty')?.classList.remove('hidden');
+    document.querySelectorAll('.office-item').forEach(el => el.classList.remove('selected'));
 }
 
-// 5. SELEÇÃO DO ESCRITÓRIO: ZOOM NO MAPA E CARROSSEL DE FOTOS
+// 4. DETALHES DO ESCRITÓRIO
 function selectOffice(office, element) {
+    selectedOfficeData = office;
     document.querySelectorAll('.office-item').forEach(el => el.classList.remove('selected'));
     if (element) element.classList.add('selected');
 
+    document.querySelector('.detail-empty')?.classList.add('hidden');
+    document.getElementById('office-detail-content')?.classList.remove('hidden');
     document.getElementById('detail-name').innerText = office.name;
-    document.getElementById('detail-oab').innerText = `${office.oab} • ${office.address}`;
+    document.getElementById('detail-oab').innerText = office.oab || 'Escritório de advocacia';
     document.getElementById('detail-desc').innerText = office.desc;
-    document.getElementById('detail-badge').innerText = `★ ${office.rating} no Google Maps`;
-
-    const carouselContainer = document.getElementById('photo-carousel');
-    if (carouselContainer) {
-        carouselContainer.innerHTML = '';
-        office.photos.forEach((photoObj) => {
-            const wrapper = document.createElement('div');
-            wrapper.className = 'photo-wrapper';
-            wrapper.style.display = 'flex';
-            wrapper.style.flexDirection = 'column';
-            wrapper.style.alignItems = 'center';
-
-            const img = document.createElement('img');
-            img.src = photoObj.url;
-            img.alt = `${photoObj.label} - ${office.name}`;
-            img.className = 'carousel-img';
-
-            const caption = document.createElement('span');
-            caption.innerText = photoObj.label;
-            caption.style.fontSize = '0.75rem';
-            caption.style.fontWeight = '600';
-            caption.style.marginTop = '4px';
-            caption.style.color = 'var(--text-muted)';
-
-            wrapper.appendChild(img);
-            wrapper.appendChild(caption);
-            carouselContainer.appendChild(wrapper);
-        });
-    }
-
-    if (mapInstance) {
-        mapInstance.flyTo([office.lat, office.lng], 16, {
-            animate: true,
-            duration: 1.2
-        });
-
-        if (markersMap[office.id]) {
-            markersMap[office.id].openPopup();
-        }
-    }
+    document.getElementById('detail-badge').innerText = `★ ${office.rating} avaliação informada no cadastro`;
+    document.getElementById('detail-address').innerText = office.address || 'Endereço não informado';
+    document.getElementById('detail-rating').innerText = `${office.rating} • ${office.stars}`;
+    const carousel = document.getElementById('photo-carousel');
+    carousel.innerHTML = '';
+    (office.photos || []).forEach(photo => {
+        const img = document.createElement('img');
+        img.src = photo.url;
+        img.alt = `${photo.label} - ${office.name}`;
+        img.className = 'carousel-img';
+        carousel.appendChild(img);
+    });
 }
 
 // 6. PLANOS DE ASSINATURA
@@ -298,4 +256,103 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('menu-close')?.addEventListener('click', () => {
         document.getElementById('sidebar')?.classList.add('hidden');
     });
+
+    // Impede que qualquer formulário navegue/recarregue a página por padrão.
+    // Cada etapa controla explicitamente para qual tela o usuário deve avançar.
+    const clientForm = document.getElementById('client-form');
+    clientForm?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        switchView('view-legal-area');
+    });
+
+    const areaForm = document.getElementById('area-form');
+    areaForm?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const selectedArea = new FormData(areaForm).get('legal-area');
+
+        if (!selectedArea) {
+            areaForm.reportValidity();
+            return;
+        }
+
+        selectedLegalArea = String(selectedArea);
+        renderOfficeList();
+        switchView('view-app');
+    });
+
+    const lawyerForm = document.getElementById('lawyer-form');
+    lawyerForm?.addEventListener('submit', (event) => {
+        event.preventDefault();
+        switchView('view-plans');
+    });
+
+    // Links de navegação com href="#" não devem alterar a posição/URL da página.
+    document.querySelectorAll('.sidebar-nav a[href="#"]').forEach((link) => {
+        link.addEventListener('click', (event) => event.preventDefault());
+    });
+});
+// Gera um código fictício apenas para demonstrar o fluxo da interface.
+function generateDemoCode() {
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const input = document.getElementById('verification-code');
+    if (input) input.value = code;
+    const feedback = document.getElementById('verification-feedback');
+    if (feedback) {
+        feedback.textContent = 'Código de demonstração gerado. Não é um código oficial da OAB.';
+        feedback.className = 'verification-feedback';
+    }
+}
+
+
+// 9. CHAT DEMONSTRATIVO CLIENTE <-> ESCRITÓRIO
+function openChat() {
+    const officeName = selectedOfficeData?.name || 'Escritório selecionado';
+    const nameEl = document.getElementById('chat-office-name');
+    const avatarEl = document.getElementById('chat-office-avatar');
+    if (nameEl) nameEl.textContent = officeName;
+    if (avatarEl) avatarEl.textContent = officeName.trim().charAt(0).toUpperCase() || 'E';
+
+    const messages = document.getElementById('chat-messages');
+    if (messages && !messages.dataset.initialized) {
+        messages.innerHTML = `
+            <div class="chat-day-divider"><span>Hoje</span></div>
+            <div class="chat-message received">
+                <div class="chat-bubble">Olá! Seja bem-vindo(a). Como podemos ajudar?</div>
+                <time>09:30</time>
+            </div>
+            <div class="chat-message sent">
+                <div class="chat-bubble">Olá! Gostaria de obter mais informações sobre o atendimento.</div>
+                <time>09:32</time>
+            </div>
+        `;
+        messages.dataset.initialized = 'true';
+    }
+    switchView('view-chat');
+    setTimeout(() => document.getElementById('chat-message-input')?.focus(), 50);
+}
+
+function sendChatMessage(event) {
+    event.preventDefault();
+    const input = document.getElementById('chat-message-input');
+    const messages = document.getElementById('chat-messages');
+    const text = input?.value.trim();
+    if (!text || !messages) return;
+
+    const now = new Date();
+    const time = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    const message = document.createElement('div');
+    message.className = 'chat-message sent';
+    const bubble = document.createElement('div');
+    bubble.className = 'chat-bubble';
+    bubble.textContent = text;
+    const timestamp = document.createElement('time');
+    timestamp.textContent = time;
+    message.append(bubble, timestamp);
+    messages.appendChild(message);
+    input.value = '';
+    messages.scrollTop = messages.scrollHeight;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('chat-form')?.addEventListener('submit', sendChatMessage);
 });
