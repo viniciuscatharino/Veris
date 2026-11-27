@@ -356,3 +356,60 @@ function sendChatMessage(event) {
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('chat-form')?.addEventListener('submit', sendChatMessage);
 });
+
+// PAINEL DO ADVOGADO — CONVERSAS COM IDENTIFICAÇÃO ANONIMIZADA
+let selectedLawyerPlan = '';
+let activeLawyerClient = 1;
+const lawyerDemoConversations = {
+  1: [{from:'received',text:'Olá, gostaria de saber mais sobre o atendimento.',time:'09:32'},{from:'sent',text:'Olá, Cliente 1! Claro, podemos conversar. Como posso ajudar?',time:'09:35'}],
+  2: [{from:'received',text:'Tenho uma dúvida sobre os documentos necessários.',time:'Ontem'},{from:'sent',text:'Olá, Cliente 2! Posso orientar você sobre as informações iniciais.',time:'Ontem'}],
+  3: [{from:'received',text:'Obrigado pelo retorno!',time:'Seg.'},{from:'sent',text:'Estamos à disposição, Cliente 3.',time:'Seg.'}]
+};
+function selectLawyerPlan(planName) {
+  selectedLawyerPlan = planName;
+  const label = document.getElementById('lawyer-active-plan');
+  if (label) label.textContent = `Plano ${planName}`;
+  renderLawyerConversation(1);
+  switchView('view-lawyer-chat');
+}
+function renderLawyerConversation(clientNumber) {
+  activeLawyerClient = clientNumber;
+  const title = document.getElementById('lawyer-active-client');
+  const avatar = document.getElementById('lawyer-active-avatar');
+  const input = document.getElementById('lawyer-chat-input');
+  const messages = document.getElementById('lawyer-chat-messages');
+  if (title) title.textContent = `Cliente ${clientNumber}`;
+  if (avatar) avatar.textContent = String(clientNumber);
+  if (input) input.placeholder = `Responder ao Cliente ${clientNumber}...`;
+  if (!messages) return;
+  messages.innerHTML = '<div class="chat-day-divider"><span>Conversa</span></div>';
+  (lawyerDemoConversations[clientNumber] || []).forEach(item => {
+    const row = document.createElement('div'); row.className = `chat-message ${item.from}`;
+    const bubble = document.createElement('div'); bubble.className = 'chat-bubble'; bubble.textContent = item.text;
+    const stamp = document.createElement('time'); stamp.textContent = item.time;
+    row.append(bubble, stamp); messages.appendChild(row);
+  });
+  messages.scrollTop = messages.scrollHeight;
+}
+function openLawyerConversation(clientNumber, button) {
+  document.querySelectorAll('.lawyer-conversation').forEach(item => item.classList.remove('active'));
+  if (button) button.classList.add('active');
+  renderLawyerConversation(clientNumber);
+}
+function sendLawyerChatMessage(event) {
+  event.preventDefault();
+  const input = document.getElementById('lawyer-chat-input');
+  const messages = document.getElementById('lawyer-chat-messages');
+  const content = input && input.value.trim();
+  if (!content || !messages) return;
+  const time = new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  lawyerDemoConversations[activeLawyerClient].push({from:'sent',text:content,time});
+  const row = document.createElement('div'); row.className = 'chat-message sent';
+  const bubble = document.createElement('div'); bubble.className = 'chat-bubble'; bubble.textContent = content;
+  const stamp = document.createElement('time'); stamp.textContent = time;
+  row.append(bubble,stamp); messages.appendChild(row);
+  input.value = ''; messages.scrollTop = messages.scrollHeight;
+}
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('lawyer-chat-form')?.addEventListener('submit', sendLawyerChatMessage);
+});
