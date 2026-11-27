@@ -9,11 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Leaflet CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    
-    <!-- Estilos Locais -->
+<!-- Estilos Locais -->
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -69,7 +65,7 @@
         </div>
         <nav class="sidebar-nav">
             <a href="#" onclick="switchView('view-home')">Início (Apresentação)</a>
-            <a href="#" onclick="switchView('view-app')">Dashboard / Mapa</a>
+            <a href="#" onclick="switchView('view-app')">Escritórios</a>
             <a href="#" onclick="switchView('view-client-register')">Cadastro de Cliente</a>
             <a href="#" onclick="switchView('view-lawyer-register')">Validação de Advogado</a>
             <a href="#" onclick="switchView('view-plans')">Planos de Assinatura</a>
@@ -183,79 +179,116 @@
             </div>
         </section>
 
-        <!-- VIEW 2: DASHBOARD PRINCIPAL (MAPA + ESCRITÓRIOS REAIS) -->
+        <!-- VIEW 2: LISTA DE ESCRITÓRIOS FILTRADA PELA ÁREA JURÍDICA -->
         <section id="view-app" class="view-screen">
-            <div class="dashboard-grid">
-                <div id="map" class="map-card"></div>
-                
-                <div class="offices-card">
-                    <h2 class="section-title">Escritórios em destaque:</h2>
-                    <ul id="office-list" class="office-list"></ul>
+            <div class="directory-container">
+                <div class="directory-heading">
+                    <div>
+                        <span class="eyebrow">RESULTADOS DA BUSCA</span>
+                        <h2>Escritórios que atendem sua necessidade</h2>
+                        <p id="selected-area-label" class="form-subtitle">Selecione uma área para visualizar os escritórios.</p>
+                    </div>
+                    <button class="btn-outline" onclick="switchView('view-legal-area')">Alterar área</button>
                 </div>
-
-                <div id="office-detail-card" class="detail-card">
-                    <div class="carousel-section">
-                        <div class="carousel-header-title">
-                            <span>Fachada e Ambientes Interiores (Google Maps / Instalações Reais)</span>
-                        </div>
-                        <div id="photo-carousel" class="photo-carousel"></div>
+                <div class="directory-layout">
+                    <div class="offices-card directory-list-card">
+                        <h3 class="section-title">Escritórios disponíveis</h3>
+                        <p class="directory-hint">Clique em um escritório para consultar as informações.</p>
+                        <ul id="office-list" class="office-list"></ul>
+                        <p id="no-offices-message" class="empty-state hidden">Ainda não há escritórios cadastrados para esta área.</p>
                     </div>
-
-                    <div class="detail-content-row">
-                        <div class="detail-info">
-                            <div class="detail-badge" id="detail-badge">★ 5.0 (Mais bem avaliado)</div>
-                            <h3 id="detail-name">Bortolotto Advocacia & Consultoria</h3>
-                            <p id="detail-oab" class="sub-text">OAB/SP nº 14.280 • Centro, São Carlos - SP</p>
-                            <p id="detail-desc" class="desc-text">Especializados em Direito do Consumidor, Trabalhista e Família.</p>
+                    <article id="office-detail-card" class="detail-card office-detail-panel">
+                        <div class="detail-empty">
+                            <span class="detail-icon">⌂</span>
+                            <h3>Conheça os escritórios</h3>
+                            <p>Selecione uma opção na lista para ver avaliações, endereço e informações de atendimento.</p>
                         </div>
-                        <div class="detail-actions">
-                            <button class="btn-teal-action" onclick="alert('A iniciar canal de comunicação seguro...')">Iniciar Chat Seguro (E2EE)</button>
+                        <div id="office-detail-content" class="hidden">
+                            <div id="photo-carousel" class="photo-carousel"></div>
+                            <div class="detail-badge" id="detail-badge">★ Avaliações</div>
+                            <h3 id="detail-name"></h3>
+                            <p id="detail-oab" class="sub-text"></p>
+                            <p id="detail-desc" class="desc-text"></p>
+                            <div class="detail-meta">
+                                <div><span class="meta-label">Localização</span><p id="detail-address"></p></div>
+                                <div><span class="meta-label">Avaliação</span><p id="detail-rating"></p></div>
+                            </div>
+                            <button class="btn-teal-action" onclick="openChat()">Entrar em contato</button>
                         </div>
-                    </div>
+                    </article>
                 </div>
             </div>
         </section>
 
-        <!-- VIEW 3: CADASTRO DO CLIENTE (FORMULÁRIO) -->
+        <!-- VIEW 3: CADASTRO DO CLIENTE -->
         <section id="view-client-register" class="view-screen">
             <div class="form-container">
                 <h2>Crie sua conta gratuita</h2>
-                <p class="form-subtitle">Encontre o advogado ideal perto de você em poucos passos.</p>
-                
-                <!-- Ao enviar o formulário, redireciona para o Mapa (view-app) -->
-                <form id="client-form" onsubmit="event.preventDefault(); switchView('view-app');">
-                    <div class="form-group">
-                        <input type="text" placeholder="Insira seu nome completo" required class="input-field">
-                    </div>
-                    <div class="form-group">
-                        <input type="email" placeholder="Insira seu email" required class="input-field">
-                    </div>
-                    <div class="form-group">
-                        <input type="tel" placeholder="Insira seu telefone (WhatsApp)" required class="input-field">
-                    </div>
-                    <div class="form-group">
-                        <input type="password" placeholder="Crie uma senha" required class="input-field">
-                    </div>
-
-                    <button type="submit" class="btn-black-full">Cadastrar e Continuar</button>
+                <p class="form-subtitle">Encontre o advogado ideal em poucos passos.</p>
+                <form id="client-form">
+                    <div class="form-group"><label>Nome completo</label><input type="text" placeholder="Insira seu nome completo" required class="input-field"></div>
+                    <div class="form-group"><label>E-mail</label><input type="email" placeholder="Insira seu email" required class="input-field"></div>
+                    <div class="form-group"><label>Telefone / WhatsApp</label><input type="tel" placeholder="Insira seu telefone" required class="input-field"></div>
+                    <div class="form-group"><label>Senha</label><input type="password" placeholder="Crie uma senha" required class="input-field"></div>
+                    <button type="submit" class="btn-black-full">Cadastrar e continuar</button>
                 </form>
             </div>
         </section>
 
-        <!-- VIEW 4: VALIDAÇÃO DO ADVOGADO -->
+        <!-- VIEW 3.1: ESCOLHA DA ÁREA JURÍDICA -->
+        <section id="view-legal-area" class="view-screen">
+            <div class="form-container area-container">
+                <span class="eyebrow">PRÓXIMA ETAPA</span>
+                <h2>Qual área jurídica você precisa?</h2>
+                <p class="form-subtitle">Escolha a opção que mais se aproxima da sua necessidade.</p>
+                <form id="area-form">
+                    <div class="area-options">
+                        <label class="area-option"><input type="radio" name="legal-area" value="Família" required><span><strong>Direito de Família</strong><small>Divórcio, pensão, guarda e inventário</small></span></label>
+                        <label class="area-option"><input type="radio" name="legal-area" value="Criminal"><span><strong>Direito Criminal</strong><small>Defesa e assuntos criminais</small></span></label>
+                        <label class="area-option"><input type="radio" name="legal-area" value="Trabalhista"><span><strong>Direito Trabalhista</strong><small>Questões entre empregado e empregador</small></span></label>
+                        <label class="area-option"><input type="radio" name="legal-area" value="Cível"><span><strong>Direito Civil</strong><small>Contratos, indenizações e conflitos</small></span></label>
+                        <label class="area-option"><input type="radio" name="legal-area" value="Consumidor"><span><strong>Direito do Consumidor</strong><small>Compras, serviços e cobranças</small></span></label>
+                        <label class="area-option"><input type="radio" name="legal-area" value="Previdenciário"><span><strong>Direito Previdenciário</strong><small>INSS, aposentadoria e benefícios</small></span></label>
+                        <label class="area-option"><input type="radio" name="legal-area" value="Empresarial"><span><strong>Direito Empresarial</strong><small>Empresas e questões comerciais</small></span></label>
+                        <label class="area-option"><input type="radio" name="legal-area" value="Tributário"><span><strong>Direito Tributário</strong><small>Impostos e questões fiscais</small></span></label>
+                    </div>
+                    <button type="submit" class="btn-black-full">Ver escritórios</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- VIEW 4: VERIFICAÇÃO DO ADVOGADO -->
         <section id="view-lawyer-register" class="view-screen">
-            <div class="lawyer-grid">
-                <div class="lawyer-form-card">
-                    <h3>Dados do Profissional</h3>
-                    <form id="lawyer-form" onsubmit="event.preventDefault(); switchView('view-plans');">
-                        <div class="form-group">
-                            <input type="text" placeholder="Insira seu nome completo" required class="input-field">
+            <div class="verification-page">
+                <div class="verification-grid">
+                    <div class="lawyer-form-card">
+                        <h3>Dados do profissional</h3>
+                        <form id="lawyer-form">
+                            <label>Nome completo</label><input type="text" id="lawyer-name" placeholder="Insira seu nome completo" required class="input-field">
+                            <label>CPF</label><input type="text" id="lawyer-cpf" placeholder="000.000.000-00" maxlength="14" required class="input-field">
+                            <label>Número da OAB</label><input type="text" id="lawyer-oab" placeholder="Insira o número da OAB" required class="input-field">
+                            <label>Seccional</label>
+                            <select id="lawyer-section" class="input-field" required>
+                                <option value="">Selecione a seccional</option><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option>
+                            </select>
+                            <button type="submit" class="btn-black-full">Verificar funcional OAB</button>
+                        </form>
+                    </div>
+                    <div class="verification-side">
+                        <div class="verification-card">
+                            <h3>Verifique sua funcional da OAB</h3>
+                            <div class="qr-instructions">
+                                <div class="qr-placeholder" aria-label="Área demonstrativa do QR Code"><span>VERIS</span><strong>QR</strong><small>DEMO</small></div>
+                                <div><p>Escaneie o QR Code da sua funcional da OAB e siga as instruções para validar seus dados.</p><hr><p>Se o código não funcionar corretamente, <button type="button" class="text-link" onclick="generateDemoCode()">clique aqui</button> para gerar outro código demonstrativo.</p></div>
+                            </div>
+                            <label for="verification-code">Insira o código exibido na tela:</label>
+                            <input id="verification-code" class="input-field code-input" type="text" placeholder="Digite o código de verificação" autocomplete="off">
+                            <label for="oab-photo">Foto da funcional (opcional, demonstração):</label>
+                            <input id="oab-photo" type="file" accept="image/*" class="input-field">
+                            <p class="verification-note">Protótipo acadêmico: esta tela não consulta a base oficial da OAB nem realiza validação documental real. Não envie documentos ou dados pessoais reais.</p>
+                            <p id="verification-feedback" class="verification-feedback" aria-live="polite"></p>
                         </div>
-                        <div class="form-group">
-                            <input type="text" placeholder="Número da OAB" required class="input-field">
-                        </div>
-                        <button type="submit" class="btn-black-full">Avançar para Planos</button>
-                    </form>
+                    </div>
                 </div>
             </div>
         </section>
@@ -292,10 +325,41 @@
             </div>
         </section>
 
-    </main>
 
-    <!-- Leaflet JS -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="js/app.js"></script>
+        <!-- VIEW 6: CHAT DEMONSTRATIVO -->
+        <section id="view-chat" class="view-screen">
+            <div class="chat-page">
+                <div class="chat-topbar">
+                    <button class="btn-outline" type="button" onclick="switchView('view-app')">← Voltar aos escritórios</button>
+                    <div class="chat-prototype-label"><span class="chat-status-dot"></span> Chat demonstrativo</div>
+                </div>
+                <section class="chat-window" aria-label="Conversa com o escritório">
+                    <header class="chat-header">
+                        <div class="chat-office-avatar" id="chat-office-avatar">E</div>
+                        <div class="chat-header-info">
+                            <h2 id="chat-office-name">Escritório selecionado</h2>
+                            <p><span class="chat-status-dot"></span> Atendimento demonstrativo</p>
+                        </div>
+                        <span class="chat-lock" title="Protótipo acadêmico">🔒</span>
+                    </header>
+                    <div id="chat-messages" class="chat-messages" aria-live="polite">
+                        <div class="chat-day-divider"><span>Hoje</span></div>
+                        <div class="chat-message received">
+                            <div class="chat-bubble">Olá! Seja bem-vindo(a). Como podemos ajudar?</div>
+                            <time>09:30</time>
+                        </div>
+                    </div>
+                    <form id="chat-form" class="chat-composer">
+                        <label class="visually-hidden" for="chat-message-input">Digite sua mensagem</label>
+                        <input id="chat-message-input" type="text" maxlength="1000" placeholder="Digite sua mensagem..." autocomplete="off" required>
+                        <button type="submit" aria-label="Enviar mensagem">Enviar <span aria-hidden="true">➤</span></button>
+                    </form>
+                    <p class="chat-disclaimer">Protótipo acadêmico: as mensagens ficam apenas nesta sessão do navegador. O chat ainda não está conectado a um servidor nem a um advogado real.</p>
+                </section>
+            </div>
+        </section>
+
+    </main>
+<script src="js/app.js"></script>
 </body>
 </html>
